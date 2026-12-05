@@ -1,0 +1,18 @@
+---
+# Packages needed to partition and format the disk
+disk_packages:
+  - parted
+  - xfsprogs
+
+# Azure creates this link for the data disk on LUN 0
+disk_lun_link: /dev/disk/azure/scsi1/lun0
+
+# Used only if the LUN link is missing
+disk_device: /dev/sdc
+
+disk_label: gpt
+
+# 4 GB XFS and 5 GB EXT4 on the 10 GB data disk
+disk_partitions:
+  - { number: 1, start: "1MiB", end: "4GiB", fstype: xfs,  mount: /xfs }
+  - { number: 2, start: "4GiB", end: "9GiB", fstype: ext4, mount: /ext4 }

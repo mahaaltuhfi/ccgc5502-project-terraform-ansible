@@ -1,0 +1,38 @@
+---
+- name: Install Apache
+  ansible.builtin.package:
+    name: "{{ web_package }}"
+    state: present
+
+- name: Work out this VM number (1, 2 or 3)
+  ansible.builtin.set_fact:
+    vm_number: "{{ ansible_play_hosts_all.index(inventory_hostname) + 1 }}"
+
+- name: Make the html folder on the automation VM
+  ansible.builtin.file:
+    path: "{{ web_files_dir }}"
+    state: directory
+    mode: "0755"
+  delegate_to: localhost
+  become: false
+  run_once: true
+
+- name: Make vmN.html on the automation VM with this VM FQDN
+  ansible.builtin.copy:
+    content: "{{ ansible_fqdn }}\n"
+    dest: "{{ web_files_dir }}/vm{{ vm_number }}.html"
+    mode: "0644"
+  delegate_to: localhost
+  become: false
+
+- name: Copy the file to the VM as index.html (read only)
+  ansible.builtin.copy:
+    src: "{{ web_files_dir }}/vm{{ vm_number }}.html"
+    dest: "{{ web_root }}/index.html"
+    mode: "{{ web_file_mode }}"
+  notify: Restart Apache
+
+- name: Start Apache at every boot
+  ansible.builtin.service:
+    name: "{{ web_service }}"
+    enabled: true

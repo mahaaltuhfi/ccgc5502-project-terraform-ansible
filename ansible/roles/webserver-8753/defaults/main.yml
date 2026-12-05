@@ -1,0 +1,10 @@
+---
+# apache2 on Ubuntu, httpd on Red Hat style VMs
+web_package: "{{ 'httpd' if ansible_os_family == 'RedHat' else 'apache2' }}"
+web_service: "{{ 'httpd' if ansible_os_family == 'RedHat' else 'apache2' }}"
+
+web_root: /var/www/html
+web_file_mode: "0444"
+
+# Folder on the automation VM where vm1.html, vm2.html, vm3.html are made
+web_files_dir: "{{ lookup('env', 'HOME') }}/webfiles"
