@@ -1,0 +1,4 @@
+profile_file: /etc/profile
+profile_lines:
+  - "#Test block added by Ansible......maha"
+  - "export TMOUT=1500"

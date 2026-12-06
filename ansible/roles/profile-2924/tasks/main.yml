@@ -1,0 +1,6 @@
+- name: Add the test lines to the system profile
+  ansible.builtin.lineinfile:
+    path: "{{ profile_file }}"
+    line: "{{ item }}"
+    state: present
+  loop: "{{ profile_lines }}"

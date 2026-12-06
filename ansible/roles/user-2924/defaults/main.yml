@@ -1,0 +1,9 @@
+user_groups:
+  - cloudadmins
+  - wheel
+user_list:
+  - user100
+  - user200
+  - user300
+key_user: user100
+key_download_dir: "{{ lookup('env', 'HOME') }}/keys"

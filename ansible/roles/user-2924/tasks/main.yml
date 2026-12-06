@@ -1,0 +1,49 @@
+- name: Create the groups
+  ansible.builtin.group:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ user_groups }}"
+
+- name: Create the users with SSH keys (no passphrase)
+  ansible.builtin.user:
+    name: "{{ item }}"
+    groups: "{{ user_groups }}"
+    append: true
+    shell: /bin/bash
+    generate_ssh_key: true
+    ssh_key_bits: 2048
+    ssh_key_file: .ssh/id_rsa
+  loop: "{{ user_list }}"
+
+- name: Let each user log in with their own key
+  ansible.builtin.copy:
+    src: "/home/{{ item }}/.ssh/id_rsa.pub"
+    dest: "/home/{{ item }}/.ssh/authorized_keys"
+    remote_src: true
+    owner: "{{ item }}"
+    group: "{{ item }}"
+    mode: "0600"
+  loop: "{{ user_list }}"
+
+- name: Make the local keys folder on the automation VM
+  ansible.builtin.file:
+    path: "{{ key_download_dir }}"
+    state: directory
+  delegate_to: localhost
+  become: false
+  run_once: true
+
+- name: Download user100 private key from VM1 only
+  ansible.builtin.fetch:
+    src: "/home/{{ key_user }}/.ssh/id_rsa"
+    dest: "{{ key_download_dir }}/{{ key_user }}_id_rsa"
+    flat: true
+  when: inventory_hostname == ansible_play_hosts_all[0]
+
+- name: Make the downloaded key private (ssh refuses open keys)
+  ansible.builtin.file:
+    path: "{{ key_download_dir }}/{{ key_user }}_id_rsa"
+    mode: "0600"
+  delegate_to: localhost
+  become: false
+  when: inventory_hostname == ansible_play_hosts_all[0]
