@@ -1,0 +1,8 @@
+- name: Configure all Linux VMs
+  hosts: all
+  become: true
+  roles:
+    - profile-2925
+    - user-2925
+    - datadisk-2925
+    - webserver-2925
