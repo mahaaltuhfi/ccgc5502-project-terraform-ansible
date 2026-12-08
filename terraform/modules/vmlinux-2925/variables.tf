@@ -66,3 +66,32 @@ variable "tags" {
 variable "avset_name" {
   type = string
 }
+variable "fault_domain_count" {
+  type    = number
+  default = 2
+}
+
+variable "update_domain_count" {
+  type    = number
+  default = 5
+}
+
+variable "pip_allocation_method" {
+  type    = string
+  default = "Static"
+}
+
+variable "pip_sku" {
+  type    = string
+  default = "Standard"
+}
+
+variable "dns_label_prefix" {
+  type    = string
+  default = "n"
+}
+
+variable "private_ip_allocation" {
+  type    = string
+  default = "Dynamic"
+}
