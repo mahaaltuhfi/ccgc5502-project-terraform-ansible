@@ -1,0 +1,42 @@
+---
+- name: Install disk tools
+  ansible.builtin.package:
+    name: "{{ disk_packages }}"
+    state: present
+
+- name: Look for the Azure LUN 0 link
+  ansible.builtin.stat:
+    path: "{{ disk_lun_link }}"
+  register: lun_link
+
+- name: Pick the real data disk name
+  ansible.builtin.set_fact:
+    data_disk: "{{ lun_link.stat.lnk_source if lun_link.stat.exists else disk_device }}"
+
+- name: Show which disk will be used
+  ansible.builtin.debug:
+    msg: "Data disk on {{ inventory_hostname }} is {{ data_disk }}"
+
+- name: Create the partitions
+  community.general.parted:
+    device: "{{ data_disk }}"
+    label: "{{ disk_label }}"
+    number: "{{ item.number }}"
+    part_start: "{{ item.start }}"
+    part_end: "{{ item.end }}"
+    state: present
+  loop: "{{ disk_partitions }}"
+
+- name: Format each partition
+  community.general.filesystem:
+    fstype: "{{ item.fstype }}"
+    dev: "{{ data_disk }}{{ item.number }}"
+  loop: "{{ disk_partitions }}"
+
+- name: Mount each partition now and after reboot
+  ansible.posix.mount:
+    path: "{{ item.mount }}"
+    src: "{{ data_disk }}{{ item.number }}"
+    fstype: "{{ item.fstype }}"
+    state: mounted
+  loop: "{{ disk_partitions }}"
