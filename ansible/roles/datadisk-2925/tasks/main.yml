@@ -4,18 +4,23 @@
     name: "{{ disk_packages }}"
     state: present
 
-- name: Look for the Azure LUN 0 link
-  ansible.builtin.stat:
-    path: "{{ disk_lun_link }}"
-  register: lun_link
-
-- name: Pick the real data disk name
+- name: Find the data disk by its size
   ansible.builtin.set_fact:
-    data_disk: "{{ lun_link.stat.lnk_source if lun_link.stat.exists else disk_device }}"
+    data_disk_name: "{{ (ansible_devices | dict2items | selectattr('value.size', 'equalto', disk_size_text) | map(attribute='key') | list | first) | default('') }}"
+
+- name: Stop if the data disk was not found
+  ansible.builtin.assert:
+    that: data_disk_name | length > 0
+    fail_msg: "No {{ disk_size_text }} disk found on {{ inventory_hostname }}"
+
+- name: Work out the disk path and partition prefix
+  ansible.builtin.set_fact:
+    data_disk: "/dev/{{ data_disk_name }}"
+    part_prefix: "/dev/{{ data_disk_name }}{{ 'p' if data_disk_name[-1] in '0123456789' else '' }}"
 
 - name: Show which disk will be used
   ansible.builtin.debug:
-    msg: "Data disk on {{ inventory_hostname }} is {{ data_disk }}"
+    msg: "Data disk on {{ inventory_hostname }} is {{ data_disk }}, partitions start with {{ part_prefix }}"
 
 - name: Create the partitions
   community.general.parted:
@@ -30,13 +35,13 @@
 - name: Format each partition
   community.general.filesystem:
     fstype: "{{ item.fstype }}"
-    dev: "{{ data_disk }}{{ item.number }}"
+    dev: "{{ part_prefix }}{{ item.number }}"
   loop: "{{ disk_partitions }}"
 
 - name: Mount each partition now and after reboot
   ansible.posix.mount:
     path: "{{ item.mount }}"
-    src: "{{ data_disk }}{{ item.number }}"
+    src: "{{ part_prefix }}{{ item.number }}"
     fstype: "{{ item.fstype }}"
     state: mounted
   loop: "{{ disk_partitions }}"
