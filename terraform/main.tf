@@ -103,10 +103,7 @@ module "datadisk" {
   lun               = 0
   tags              = local.common_tags
 
-  vm_ids = merge(
-    module.vmlinux.vm_ids,
-    { for i, id in module.vmwindows.vm_ids : "2925-win-vm${i + 1}" => id }
-  )
+  vm_ids = module.vmlinux.vm_ids
 }
 
 module "loadbalancer" {
