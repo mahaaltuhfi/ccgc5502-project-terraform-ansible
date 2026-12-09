@@ -129,6 +129,7 @@ module "database" {
   rg_name               = module.rgroup.rg_name
   location              = module.rgroup.location
   db_name               = "n2925-pgsql-maha"
+  database_name         = "n2925_appdb"
   db_version            = "16"
   admin_username        = "n2925admin"
   admin_password        = "Humber@2925Db!"

@@ -14,3 +14,10 @@ resource "azurerm_postgresql_flexible_server" "db" {
     ignore_changes = [zone]
   }
 }
+# Application database inside the server
+resource "azurerm_postgresql_flexible_server_database" "appdb" {
+  name      = var.database_name
+  server_id = azurerm_postgresql_flexible_server.db.id
+  charset   = var.database_charset
+  collation = var.database_collation
+}
