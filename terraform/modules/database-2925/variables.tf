@@ -38,3 +38,16 @@ variable "backup_retention_days" {
 variable "tags" {
   type = map(string)
 }
+variable "database_name" {
+  type = string
+}
+
+variable "database_charset" {
+  type    = string
+  default = "UTF8"
+}
+
+variable "database_collation" {
+  type    = string
+  default = "en_US.utf8"
+}

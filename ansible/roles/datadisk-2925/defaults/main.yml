@@ -4,11 +4,9 @@ disk_packages:
   - parted
   - xfsprogs
 
-# Azure creates this link for the data disk on LUN 0
-disk_lun_link: /dev/disk/azure/scsi1/lun0
-
-# Used only if the LUN link is missing
-disk_device: /dev/sdc
+# The data disk is found by its size (it is the only 10 GB disk)
+# This works for SCSI (sdc) and NVMe (nvme0n2) VMs
+disk_size_text: "10.00 GB"
 
 disk_label: gpt
 

@@ -3,9 +3,9 @@ resource "azurerm_public_ip" "pip" {
   name                = "${var.vm_name_prefix}${count.index + 1}-pip"
   location            = var.location
   resource_group_name = var.rg_name
-  allocation_method   = "Static"
-  sku                 = "Standard"
-  domain_name_label   = "n${var.vm_name_prefix}${count.index + 1}"
+  allocation_method   = var.pip_allocation_method
+  sku                 = var.pip_sku
+  domain_name_label   = "${var.dns_label_prefix}${var.vm_name_prefix}${count.index + 1}"
   tags                = var.tags
 }
 
@@ -19,7 +19,7 @@ resource "azurerm_network_interface" "nic" {
   ip_configuration {
     name                          = "${var.vm_name_prefix}${count.index + 1}-ipconfig"
     subnet_id                     = var.subnet_id
-    private_ip_address_allocation = "Dynamic"
+    private_ip_address_allocation = var.private_ip_allocation
     public_ip_address_id          = azurerm_public_ip.pip[count.index].id
   }
 }

@@ -56,6 +56,7 @@ module "vmlinux" {
   vm_size              = "Standard_F1als_v7"
   admin_username       = "n10002925"
   public_key_path      = "~/.ssh/id_rsa.pub"
+  extra_public_keys    = ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDTs4R0uvyVubBh0lOZxIWdIx5qcWOeAjvOsbfATqhhY n10038753@Mssaidat"]
   private_key_path     = "~/.ssh/id_rsa"
   os_disk_caching      = "ReadWrite"
   os_disk_storage_type = "StandardSSD_LRS"
@@ -103,10 +104,7 @@ module "datadisk" {
   lun               = 0
   tags              = local.common_tags
 
-  vm_ids = merge(
-    module.vmlinux.vm_ids,
-    { for i, id in module.vmwindows.vm_ids : "2925-win-vm${i + 1}" => id }
-  )
+  vm_ids = module.vmlinux.vm_ids
 }
 
 module "loadbalancer" {
@@ -132,6 +130,7 @@ module "database" {
   rg_name               = module.rgroup.rg_name
   location              = module.rgroup.location
   db_name               = "n2925-pgsql-maha"
+  database_name         = "n2925_appdb"
   db_version            = "16"
   admin_username        = "n2925admin"
   admin_password        = "Humber@2925Db!"

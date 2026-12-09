@@ -3,8 +3,8 @@ resource "azurerm_availability_set" "avset" {
   name                         = var.avset_name
   location                     = var.location
   resource_group_name          = var.rg_name
-  platform_fault_domain_count  = 2
-  platform_update_domain_count = 5
+  platform_fault_domain_count  = var.fault_domain_count
+  platform_update_domain_count = var.update_domain_count
   managed                      = true
   tags                         = var.tags
 }
@@ -15,9 +15,9 @@ resource "azurerm_public_ip" "pip" {
   name                = "${each.key}-pip"
   location            = var.location
   resource_group_name = var.rg_name
-  allocation_method   = "Static"
-  sku                 = "Standard"
-  domain_name_label   = "n${each.key}"
+  allocation_method   = var.pip_allocation_method
+  sku                 = var.pip_sku
+  domain_name_label   = "${var.dns_label_prefix}${each.key}"
   tags                = var.tags
 }
 
@@ -32,7 +32,7 @@ resource "azurerm_network_interface" "nic" {
   ip_configuration {
     name                          = "${each.key}-ipconfig"
     subnet_id                     = var.subnet_id
-    private_ip_address_allocation = "Dynamic"
+    private_ip_address_allocation = var.private_ip_allocation
     public_ip_address_id          = azurerm_public_ip.pip[each.key].id
   }
 }
@@ -53,6 +53,14 @@ resource "azurerm_linux_virtual_machine" "vm" {
   admin_ssh_key {
     username   = var.admin_username
     public_key = file(pathexpand(var.public_key_path))
+  }
+
+  dynamic "admin_ssh_key" {
+    for_each = var.extra_public_keys
+    content {
+      username   = var.admin_username
+      public_key = admin_ssh_key.value
+    }
   }
 
   os_disk {
