@@ -56,6 +56,7 @@ module "vmlinux" {
   vm_size              = "Standard_F1als_v7"
   admin_username       = "n10002925"
   public_key_path      = "~/.ssh/id_rsa.pub"
+  extra_public_keys    = ["ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDTs4R0uvyVubBh0lOZxIWdIx5qcWOeAjvOsbfATqhhY n10038753@Mssaidat"]
   private_key_path     = "~/.ssh/id_rsa"
   os_disk_caching      = "ReadWrite"
   os_disk_storage_type = "StandardSSD_LRS"

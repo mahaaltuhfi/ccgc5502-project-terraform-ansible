@@ -55,6 +55,14 @@ resource "azurerm_linux_virtual_machine" "vm" {
     public_key = file(pathexpand(var.public_key_path))
   }
 
+  dynamic "admin_ssh_key" {
+    for_each = var.extra_public_keys
+    content {
+      username   = var.admin_username
+      public_key = admin_ssh_key.value
+    }
+  }
+
   os_disk {
     name                 = "${each.key}-osdisk"
     caching              = var.os_disk_caching

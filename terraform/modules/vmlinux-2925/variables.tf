@@ -95,3 +95,9 @@ variable "private_ip_allocation" {
   type    = string
   default = "Dynamic"
 }
+
+variable "extra_public_keys" {
+  description = "Extra SSH public keys (as text) for team members"
+  type        = list(string)
+  default     = []
+}
