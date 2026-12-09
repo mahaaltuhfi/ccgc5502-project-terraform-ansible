@@ -66,3 +66,22 @@ variable "image_version" {
 variable "tags" {
   type = map(string)
 }
+variable "pip_allocation_method" {
+  type    = string
+  default = "Static"
+}
+
+variable "pip_sku" {
+  type    = string
+  default = "Standard"
+}
+
+variable "dns_label_prefix" {
+  type    = string
+  default = "n"
+}
+
+variable "private_ip_allocation" {
+  type    = string
+  default = "Dynamic"
+}
