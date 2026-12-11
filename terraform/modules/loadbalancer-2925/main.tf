@@ -3,8 +3,9 @@ resource "azurerm_public_ip" "lb_pip" {
   name                = var.lb_pip_name
   location            = var.location
   resource_group_name = var.rg_name
-  allocation_method   = "Static"
-  sku                 = "Standard"
+  allocation_method   = var.pip_allocation_method
+  sku                 = var.sku
+  domain_name_label   = var.domain_name_label # gives the LB its FQDN
   tags                = var.tags
 }
 
@@ -13,7 +14,7 @@ resource "azurerm_lb" "lb" {
   name                = var.lb_name
   location            = var.location
   resource_group_name = var.rg_name
-  sku                 = "Standard"
+  sku                 = var.sku
   tags                = var.tags
 
   frontend_ip_configuration {
@@ -32,7 +33,7 @@ resource "azurerm_lb_backend_address_pool" "pool" {
 resource "azurerm_lb_probe" "probe" {
   name            = var.probe_name
   loadbalancer_id = azurerm_lb.lb.id
-  protocol        = "Tcp"
+  protocol        = var.probe_protocol
   port            = var.probe_port
 }
 
@@ -40,7 +41,7 @@ resource "azurerm_lb_probe" "probe" {
 resource "azurerm_lb_rule" "rule" {
   name                           = var.rule_name
   loadbalancer_id                = azurerm_lb.lb.id
-  protocol                       = "Tcp"
+  protocol                       = var.rule_protocol
   frontend_port                  = var.frontend_port
   backend_port                   = var.backend_port
   frontend_ip_configuration_name = var.frontend_name

@@ -28,3 +28,7 @@ output "ipconfig_names" {
 output "avset_id" {
   value = azurerm_availability_set.avset.id
 }
+
+output "ansible_run_id" {
+  value = terraform_data.ansible.id
+}

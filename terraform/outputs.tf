@@ -6,8 +6,24 @@ output "vnet_name" {
   value = module.network.vnet_name
 }
 
-output "subnet_name" {
-  value = module.network.subnet_name
+output "subnet1_name" {
+  value = module.network.subnet1_name
+}
+
+output "subnet2_name" {
+  value = module.network.subnet2_name
+}
+
+output "subnet2_id" {
+  value = module.network.subnet2_id
+}
+
+output "nsg1_name" {
+  value = module.network.nsg1_name
+}
+
+output "nsg2_name" {
+  value = module.network.nsg2_name
 }
 
 output "log_analytics_workspace_name" {
@@ -65,6 +81,16 @@ output "load_balancer_name" {
 output "load_balancer_public_ip" {
   value = module.loadbalancer.lb_public_ip
 }
+
 output "database_name" {
   value = module.database.db_name
+}
+
+output "database_fqdn" {
+  value = module.database.db_fqdn
+}
+
+# Open http://<this value> in the browser for the Phase V video
+output "load_balancer_fqdn" {
+  value = module.loadbalancer.lb_fqdn
 }

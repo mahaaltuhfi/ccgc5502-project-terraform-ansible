@@ -1,6 +1,24 @@
+---
+# 2925-playbook.yml - runs all 4 roles against ALL Linux inventory nodes.
+# Terraform runs it automatically (modules/vmlinux-2925/provisioner.tf).
 - name: Configure all Linux VMs
   hosts: all
   become: true
+  gather_facts: false
+
+  pre_tasks:
+    - name: Wait until each VM answers on SSH
+      ansible.builtin.wait_for_connection:
+        timeout: 600
+
+    - name: Wait for first-boot setup (cloud-init) to finish
+      ansible.builtin.command: cloud-init status --wait
+      changed_when: false
+      failed_when: false
+
+    - name: Gather facts now that the VM is ready
+      ansible.builtin.setup:
+
   roles:
     - profile-2925
     - user-2925

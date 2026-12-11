@@ -1,0 +1,6 @@
+---
+# Collections used by the datadisk role.
+# Terraform installs these before it runs the playbook.
+collections:
+  - name: community.general
+  - name: ansible.posix

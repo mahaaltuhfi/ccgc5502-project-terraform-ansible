@@ -55,3 +55,28 @@ variable "ipconfig_names" {
 variable "tags" {
   type = map(string)
 }
+
+variable "domain_name_label" {
+  description = "DNS label for the LB public IP (gives <label>.<region>.cloudapp.azure.com)"
+  type        = string
+}
+
+variable "sku" {
+  type    = string
+  default = "Standard"
+}
+
+variable "pip_allocation_method" {
+  type    = string
+  default = "Static"
+}
+
+variable "probe_protocol" {
+  type    = string
+  default = "Tcp"
+}
+
+variable "rule_protocol" {
+  type    = string
+  default = "Tcp"
+}

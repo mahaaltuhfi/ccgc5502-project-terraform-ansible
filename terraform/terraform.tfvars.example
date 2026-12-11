@@ -1,0 +1,5 @@
+# Copy this file to terraform.tfvars and put your real values there.
+# terraform.tfvars is in .gitignore, so it never goes to GitHub.
+subscription_id        = "00000000-0000-0000-0000-000000000000"
+windows_admin_password = "ChangeMe-Windows-123!"
+db_admin_password      = "ChangeMe-Database-123!"

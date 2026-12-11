@@ -3,7 +3,9 @@
 *.tfstate.*
 *.tfvars
 *.tfvars.json
+!*.tfvars.example
 *.tfplan
+crash.log
 .env
 *.pem
 *.pfx

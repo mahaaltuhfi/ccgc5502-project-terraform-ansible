@@ -101,3 +101,26 @@ variable "extra_public_keys" {
   type        = list(string)
   default     = []
 }
+
+# ----- Ansible provisioner -----
+variable "ansible_dir" {
+  description = "Folder that holds ansible.cfg, the playbook and the roles"
+  type        = string
+}
+
+variable "ansible_playbook" {
+  description = "Playbook file name, e.g. 2925-playbook.yml"
+  type        = string
+}
+
+variable "ansible_requirements" {
+  description = "Collections file installed before the playbook runs"
+  type        = string
+  default     = "requirements.yml"
+}
+
+variable "provisioner_depends_on" {
+  description = "IDs the provisioner must wait for (data disk attachments, LB pool links)"
+  type        = list(string)
+  default     = []
+}
